@@ -21,7 +21,6 @@ MERGE = "merge"
 GRANDFATHERED = "grandfathered"
 
 FAILING = (MISSING, BAD_VALUE)
-SKIPPED = (MERGE, GRANDFATHERED)
 
 
 class ConfigError(ValueError):

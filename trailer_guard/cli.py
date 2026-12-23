@@ -105,6 +105,8 @@ def load_json_commits(path: str) -> List[Commit]:
         raise ConfigError(f"cannot read commits file {path}: {exc.strerror}") from exc
     except json.JSONDecodeError as exc:
         raise ConfigError(f"commits file {path} is not valid JSON: {exc}") from exc
+    except UnicodeDecodeError as exc:
+        raise ConfigError(f"commits file {path} is not valid UTF-8: {exc}") from exc
     items = data.get("commits") if isinstance(data, dict) else data
     if not isinstance(items, list):
         raise ConfigError(f"commits file {path} must hold a list of commits")
@@ -147,6 +149,8 @@ def load_grandfather(
                 text = Path(repo, path).read_text(encoding="utf-8")
             except OSError as exc:
                 raise ConfigError(f"cannot read grandfather file {path}: {exc.strerror}") from exc
+            except UnicodeDecodeError as exc:
+                raise ConfigError(f"cannot read grandfather file {path}: not valid UTF-8") from exc
         shas.extend(core.parse_grandfather_text(text))
     if inline:
         shas.extend(part for part in re.split(r"[,\s]+", inline.strip()) if part)
