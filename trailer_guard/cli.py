@@ -137,9 +137,17 @@ def load_grandfather(
                 raise ConfigError(f"grandfather ref {ref!r} is not a valid revision")
             try:
                 text = git(["show", f"{ref}:{path}"], repo)
-            except GitError:
+            except GitError as exc:
+                # Only a missing file may mean an empty list, never an unknown ref.
+                try:
+                    git(["log", "-1", "--format=%H", f"{ref}^{{commit}}", "--"], repo)
+                except GitError as ref_exc:
+                    raise ConfigError(
+                        f"grandfather ref {ref!r} is not a known revision: {ref_exc}"
+                    ) from ref_exc
                 notes.append(
-                    f"grandfather file {path} not found at {ref[:10]}; treating the list as empty"
+                    f"grandfather file {path} not found at {ref[:10]}; "
+                    f"treating the list as empty ({exc})"
                 )
                 text = ""
         else:
